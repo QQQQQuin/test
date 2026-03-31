@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Input Detector</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #0f0;
+    padding: 20px;
+  }
+  #log {
+    margin-top: 20px;
+    white-space: pre-wrap;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+<h1>Input Detector</h1>
+<p>Press keyboard keys, click mouse buttons, or use a game controller.</p>
+
+<div id="log">Waiting for input...</div>
+
+<script>
+const log = document.getElementById("log");
+
+function update(message) {
+  log.textContent = message;
+}
+
+// KEYBOARD
+document.addEventListener("keydown", (e) => {
+  update(`Keyboard: "${e.key}" pressed`);
+});
+
+document.addEventListener("keyup", (e) => {
+  update(`Keyboard: "${e.key}" released`);
+});
+
+// MOUSE
+document.addEventListener("mousedown", (e) => {
+  let button = ["Left", "Middle", "Right"][e.button] || `Button ${e.button}`;
+  update(`Mouse: ${button} button pressed`);
+});
+
+document.addEventListener("mouseup", (e) => {
+  let button = ["Left", "Middle", "Right"][e.button] || `Button ${e.button}`;
+  update(`Mouse: ${button} button released`);
+});
+
+// GAMEPAD
+function gamepadLoop() {
+  const gamepads = navigator.getGamepads();
+
+  for (let i = 0; i < gamepads.length; i++) {
+    const gp = gamepads[i];
+    if (!gp) continue;
+
+    gp.buttons.forEach((btn, index) => {
+      if (btn.pressed) {
+        update(`Controller: Button ${index} pressed`);
+      }
+    });
+
+    gp.axes.forEach((axis, index) => {
+      if (Math.abs(axis) > 0.5) {
+        update(`Controller: Axis ${index} moved (${axis.toFixed(2)})`);
+      }
+    });
+  }
+
+  requestAnimationFrame(gamepadLoop);
+}
+
+// Start gamepad detection
+window.addEventListener("gamepadconnected", (e) => {
+  update(`Controller connected: ${e.gamepad.id}`);
+  gamepadLoop();
+});
+</script>
+
+</body>
+</html>
